@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC·15 Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1a2233; --soft:#7a869c; --line:#e6eaf2;
+  --blue:#2f6bff; --green:#10b981; --red:#f43f5e; --amber:#f59e0b;
+  --violet:#7c5cff; --pink:#ec4899; --shadow:0 1px 3px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg); color:var(--ink); font-family:Sora,sans-serif;
+  min-height:100vh; padding:22px clamp(14px,3vw,42px) 50px}
+header{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+h1{font-weight:800; font-size:1.4rem; letter-spacing:-.01em}
+h1 b{color:var(--blue)}
+.pill{font:600 .7rem DM Mono,monospace; padding:4px 12px; border-radius:99px; letter-spacing:.04em}
+.pill.learn{background:#fff0e0; color:var(--amber)}
+.pill.ready{background:#dcfce7; color:var(--green)}
+.pill.tier{background:#eef2ff; color:var(--blue)}
+#clock{margin-left:auto; color:var(--soft); font:500 .82rem DM Mono,monospace}
+
+nav{display:flex; gap:6px; margin:18px 0 20px; flex-wrap:wrap}
+nav button{background:var(--card); border:1px solid var(--line); color:var(--soft);
+  cursor:pointer; font:600 .85rem Sora,sans-serif; padding:9px 18px; border-radius:10px; box-shadow:var(--shadow)}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--blue); color:#fff; border-color:var(--blue)}
+.tab{display:none} .tab.on{display:block; animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+
+.grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}
+.s7{grid-column:span 7}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
+@media(max-width:1000px){.s3,.s4,.s5,.s7,.s8,.s9{grid-column:span 12}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; box-shadow:var(--shadow)}
+.card h2{font-size:.72rem; font-weight:700; letter-spacing:.08em; color:var(--soft);
+  text-transform:uppercase; margin-bottom:12px; display:flex; justify-content:space-between}
+.mono{font-family:DM Mono,monospace}
+.funnel{display:flex; gap:10px; flex-wrap:wrap}
+.funnel .stage{flex:1; min-width:120px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+.funnel .stage .n{font:500 1.8rem DM Mono,monospace; color:var(--ink)}
+.funnel .stage .l{font-size:.68rem; color:var(--soft); text-transform:uppercase; letter-spacing:.04em; margin-top:3px}
+.funnel .stage.grad .n{color:var(--green)}
+.funnel .stage.grad{border-color:var(--green); background:#f0fdf8}
+.st-badge{font:600 .62rem DM Mono,monospace; padding:3px 8px; border-radius:6px; letter-spacing:.03em}
+.st-SHADOW{background:#eef2ff; color:var(--blue)}
+.st-GRADUATED{background:#dcfce7; color:var(--green)}
+.st-RETIRED{background:#f1f3f7; color:var(--soft)}
+#candtab{width:100%; border-collapse:collapse; font-size:.86rem}
+#candtab th{text-align:left; color:var(--soft); font-weight:600; font-size:.64rem; text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; border-bottom:1px solid var(--line)}
+#candtab td{padding:8px 10px; border-bottom:1px solid var(--line); font-family:DM Mono,monospace; white-space:nowrap}
+#candtab td.hyp{font-family:Sora,sans-serif; color:var(--ink); white-space:normal; max-width:320px}
+#candtab tr:hover td{background:var(--bg)}
+.pos{color:var(--green)} .neg{color:var(--red)} .dim{color:var(--soft)}
+.riskgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px}
+.riskgrid .m{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+.riskgrid .m .v{font:500 1.5rem DM Mono,monospace; line-height:1.1}
+.riskgrid .m .l{font-size:.64rem; color:var(--soft); text-transform:uppercase; letter-spacing:.04em; margin-top:4px}
+.riskgrid .m .d{font-size:.6rem; color:var(--soft); opacity:.8; margin-top:5px; line-height:1.35}
+.riskgrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+
+#countdown{font-family:DM Mono,monospace; font-weight:500; font-size:3.4rem; color:var(--blue); line-height:1}
+#bigspot{font-family:DM Mono,monospace; font-size:2.6rem; font-weight:500; transition:color .25s}
+.kv{display:flex; justify-content:space-between; padding:7px 0; font-size:.9rem; border-bottom:1px solid var(--line)}
+.kv:last-child{border:none}
+.kv span:first-child{color:var(--soft)}
+.up{color:var(--green)} .down{color:var(--red)} .bl{color:var(--blue)} .pk{color:var(--pink)}
+#chart{width:100%; height:300px; display:block}
+.tf{font:600 .72rem Sora,sans-serif; padding:3px 11px; border-radius:7px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--soft)}
+.tf.on{background:var(--blue); color:#fff; border-color:var(--blue)}
+#forecast{display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px; font-family:DM Mono,monospace; font-size:.8rem}
+#forecast .fc{display:flex; flex-direction:column}
+#forecast .fc .l{font-size:.64rem; color:var(--soft); text-transform:uppercase; letter-spacing:.05em; font-family:Sora}
+#forecast .fc .v{font-size:1.05rem; font-weight:500}
+#tape{max-height:280px; overflow:hidden; font-family:DM Mono,monospace; font-size:.92rem}
+#feedmini{max-height:280px}
+.tick{display:flex; justify-content:space-between; align-items:center; padding:4px 2px;
+  border-bottom:1px solid var(--line); animation:flash .5s}
+@keyframes flash{from{background:#eef4ff}to{background:transparent}}
+.tick .px{font-weight:500}
+.tick .ar{font-size:.8rem; width:54px; text-align:right}
+.tick .tm{color:var(--soft); font-size:.72rem}
+#pnl{width:100%; height:120px}
+table{width:100%; border-collapse:collapse; font-size:.84rem; font-family:DM Mono,monospace}
+th{color:var(--soft); text-align:left; font-weight:500; padding:6px 8px; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase}
+td{padding:7px 8px; border-top:1px solid var(--line)}
+tbody tr:hover{background:#f8faff}
+.bar{display:grid; grid-template-columns:96px 1fr 52px; gap:10px; align-items:center; font-size:.78rem; padding:4px 0; font-family:DM Mono,monospace}
+.track{height:9px; background:#eef1f7; border-radius:99px; position:relative; overflow:hidden}
+.fill{position:absolute; top:0; bottom:0; border-radius:99px; background:var(--blue)}
+.fill.neg{background:var(--pink)}
+.note{color:var(--soft); font-size:.78rem; line-height:1.55; margin-top:10px}
+.exp{color:var(--soft); font-size:.74rem; line-height:1.45; margin:-4px 0 12px}
+#tab-brain .card h2{margin-bottom:4px}
+#params .kv span:first-child{white-space:nowrap}
+#feedmini{font-family:DM Mono,monospace; font-size:.78rem; line-height:1.7; overflow:auto; max-height:250px}
+#feed{font-family:DM Mono,monospace; font-size:.82rem; max-height:620px; overflow:auto}
+.filters{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px}
+.fchip{font:600 .72rem Sora,sans-serif; padding:5px 12px; border-radius:99px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--soft); user-select:none; display:inline-flex; gap:6px; align-items:center}
+.fchip:hover{color:var(--ink)}
+.fchip.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.fchip .ct{font-family:DM Mono,monospace; font-size:.68rem; opacity:.7}
+.ev{display:flex; gap:10px; padding:3px 0; border-bottom:1px solid var(--line)}
+.ev .t{color:var(--soft); flex:0 0 62px}
+.ev .k{flex:0 0 62px; font-size:.6rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding-top:3px}
+.row{display:grid; grid-template-columns:74px 128px 1fr; gap:12px; align-items:start;
+  padding:8px 12px; border-radius:9px; margin-bottom:5px; border-left:3px solid var(--line); background:#fbfcfe}
+.row .t{color:var(--soft); font-size:.76rem; padding-top:2px}
+.row .badge{font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+  padding:3px 9px; border-radius:99px; text-align:center}
+.row .msg{color:var(--ink); line-height:1.45}
+.row.r-trade{background:#f0fdf6; border-left-color:var(--green)}
+.row.r-settle{background:#fffbeb; border-left-color:var(--amber)}
+.row.r-error{background:#fef2f4; border-left-color:var(--red)}
+.row.r-shadow{border-left-color:var(--violet)}
+.row.r-decide{border-left-color:var(--blue)}
+.row.r-window{background:#eff5ff; border-left-color:var(--blue)}
+.row.r-lesson{background:#fffbeb; border-left-color:var(--amber)}
+.b-window{background:#dbeafe;color:#1d4ed8} .b-watch{background:#eef1f7;color:#64748b}
+.b-decide{background:#dbeafe;color:#1d4ed8} .b-shadow{background:#ede9fe;color:#6d28d9}
+.b-trade{background:#dcfce7;color:#047857} .b-settle{background:#fef3c7;color:#b45309}
+.b-error{background:#fee2e2;color:#b91c1c} .b-lesson{background:#fef3c7;color:#b45309} .b-info{background:#dbeafe;color:#1d4ed8}
+.k-window{color:var(--blue)} .k-watch{color:var(--soft)} .k-decide{color:var(--ink)}
+.k-shadow{color:var(--violet)} .k-trade{color:var(--green)} .k-settle{color:var(--amber)}
+.k-error{color:var(--red)} .k-lesson{color:var(--amber)} .k-info{color:var(--blue)}
+.chip{font-size:.66rem; font-weight:700; padding:2px 9px; border-radius:99px; background:#dcfce7; color:var(--green)}
+.sb{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.sbcard{border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+.sbcard .nm{font-size:.72rem; color:var(--soft); text-transform:uppercase; letter-spacing:.06em; font-weight:600}
+.sbcard .pl{font-family:DM Mono,monospace; font-size:1.5rem; font-weight:500; margin-top:4px}
+.sbcard .sub{font-family:DM Mono,monospace; font-size:.74rem; color:var(--soft); margin-top:2px}
+#scorecard .big{font-family:DM Mono,monospace; font-size:2.2rem; font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <h1>BTC<b>·15</b> Lab</h1>
+  <span class="pill learn" id="mode">LEARNING</span>
+  <span class="pill tier" id="tier">TIER —</span>
+  <span class="pill" style="background:#dcfce7;color:var(--green)">● LIVE INDEX</span>
+  <span class="pill" id="hdrbal" style="background:#ecfdf5;color:var(--green);font-size:.82rem" title="Real Kalshi account balance">balance —</span>
+  <span id="clock"></span>
+</header>
+
+<nav>
+  <button data-tab="live" class="on">Live</button>
+  <button data-tab="activity">Activity Log</button>
+  <button data-tab="trades">Trades</button>
+  <button data-tab="brain">Brain</button>
+  <button data-tab="learning">Learning 🧪</button>
+  <button data-tab="horizons">Horizons 🔭</button>
+</nav>
+
+<section class="tab on" id="tab-live">
+  <div class="grid">
+    <div class="card s12">
+      <h2>Open positions <span class="mono" id="openn" style="color:var(--soft);font-size:.66rem">— held now, not yet settled</span></h2>
+      <div style="overflow:auto"><table id="opentab"></table></div>
+    </div>
+    <div class="card s12">
+      <h2>Risk &amp; outcome</h2>
+      <div id="riskcards" class="riskgrid"></div>
+    </div>
+    <div class="card s3">
+      <h2>Real Kalshi balance</h2>
+      <div id="livebal" class="mono" style="font-size:2.2rem;font-weight:500;color:var(--green)">—</div>
+      <div class="kv"><span>bot lifetime P&L</span><span class="mono" id="livepnl">—</span></div>
+      <div class="kv"><span>reconciles?</span><span class="mono" id="livrecon">—</span></div>
+    </div>
+    <div class="card s5">
+      <h2>Adaptive bet size <span class="mono" style="color:var(--soft);font-size:.62rem">1%–10% of balance by recent ROI</span></h2>
+      <div id="sizing"></div>
+    </div>
+    <div class="card s4">
+      <h2>Live price tape <span class="mono" id="tapehz" style="color:var(--soft)">1/s · newest on top</span></h2>
+      <div id="tape" style="max-height:200px"></div>
+    </div>
+    <div class="card s3">
+      <h2>Window</h2>
+      <div id="countdown">--:--</div>
+      <div style="margin:14px 0 6px"><span class="note" style="margin:0">BTC index (live)</span></div>
+      <div id="bigspot" class="bl">—</div>
+      <div style="margin-top:14px">
+        <div class="kv"><span>strike</span><span class="mono" id="strike">—</span></div>
+        <div class="kv"><span>distance</span><span class="mono" id="dist">—</span></div>
+        <div class="kv"><span>market YES</span><span class="mono" id="mkt">—</span></div>
+        <div class="kv"><span>model YES</span><span class="mono bl" id="modelp">—</span></div>
+        <div class="kv"><span>action</span><span class="mono" id="action">watching</span></div>
+      </div>
+    </div>
+    <div class="card s9">
+      <h2>BTC index vs strike · forecast
+        <span style="display:inline-flex;gap:5px;margin-left:auto">
+          <span class="tf on" data-tf="1">1m</span><span class="tf" data-tf="5">5m</span><span class="tf" data-tf="15">15m</span>
+        </span>
+      </h2>
+      <div id="forecast"></div>
+      <svg id="chart"></svg>
+      <div class="note" id="chartlbl">live · projecting where BTC lands at expiry from current volatility</div>
+    </div>
+    <div class="card s12">
+      <h2>Engine activity — what it's checking &amp; why <span id="feedn" class="mono" style="color:var(--soft)"></span></h2>
+      <div id="feedmini"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-activity">
+  <div class="card s4">
+    <h2>Real Kalshi balance</h2>
+    <p class="exp">Actual cash on the account — should equal what the bot's trades add up to.</p>
+    <div id="realbal" class="mono" style="font-size:2.2rem;font-weight:500;color:var(--green)">—</div>
+    <div class="kv"><span>bot lifetime P&L</span><span class="mono" id="botpnl">—</span></div>
+    <div class="kv"><span>reconciles?</span><span class="mono" id="recon">—</span></div>
+  </div>
+  <div class="card s8">
+    <h2>Balance after each completion</h2>
+    <p class="exp">Real cash snapshot taken right after every settled trade, with the bot's expected change — so you can confirm it reflects reality.</p>
+    <div style="overflow:auto;max-height:240px"><table id="baltab"></table></div>
+  </div>
+
+  <div class="card s12">
+    <h2>Engine console — every check &amp; decision, live <span id="feedstat" class="mono" style="color:var(--soft)"></span></h2>
+    <div id="filters" class="filters"></div>
+    <div id="feed"></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-trades">
+  <div class="grid">
+    <div class="card s8"><h2>Strategy scoreboard</h2><div id="scoreboard" class="sb"></div></div>
+    <div class="card s4">
+      <h2>Cumulative live P&L <span class="mono" id="ddlbl" style="color:var(--soft)"></span></h2>
+      <svg id="pnl"></svg>
+      <div class="kv"><span>live total</span><span class="mono" id="pilot">—</span></div>
+      <div class="kv"><span>shadow (costless)</span><span class="mono" id="shadow">—</span></div>
+      <div class="kv"><span>max drawdown</span><span class="mono" id="dd">—</span></div>
+    </div>
+    <div class="card s12"><h2>Trade ledger — full detail <span id="ledn" class="mono" style="color:var(--soft)"></span>
+      <span class="exp" style="margin:0 0 0 auto;font-weight:400">bot's own bookkeeping · Kalshi account is the source of truth for settled P&L</span></h2>
+      <div style="max-height:560px;overflow:auto"><table id="trades"></table></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-brain">
+  <div class="grid">
+    <div class="card s8">
+      <h2>Learning curve — model vs market error</h2><p class="exp">Rolling prediction error (log-loss, lower = sharper). When the blue line drops below grey, the model is beating the market.</p>
+      <svg id="curve" style="width:100%;height:170px"></svg></div>
+    <div class="card s4">
+      <h2>Why this prediction?</h2><p class="exp">How the current window's call is built: market baseline + each signal's push.</p>
+      <div id="why"></div></div>
+    <div class="card s12">
+      <h2>Predictions ledger — model vs market vs reality</h2><p class="exp">Recent settled windows: what the model said, what the market said, what happened, and who was right.</p>
+      <div style="overflow:auto"><table id="preds"></table></div></div>
+
+    <div class="card s4">
+      <h2>Model vs market</h2><p class="exp">Is the model predicting better than the market's own prices? Negative = market still wins; positive = model wins.</p>
+      <div id="scorecard"></div>
+      <div class="note" id="verdict"></div></div>
+    <div class="card s4">
+      <h2>Calibration</h2><p class="exp">Are its odds honest? When it says 70%, does it happen ~70%? Dots should hug the dashed line.</p>
+      <svg id="reliab" style="width:100%;height:160px"></svg></div>
+    <div class="card s4">
+      <h2>What it weighs</h2><p class="exp">Which signals drive its predictions. Distance-to-strike should lead — and it does.</p>
+      <div id="importance"></div></div>
+
+    <div class="card s4">
+      <h2>Win-rate by distance</h2><p class="exp">How often it's right, grouped by how many σ BTC sits from the strike. Far = easier call.</p>
+      <div id="bydist"></div></div>
+    <div class="card s4">
+      <h2>Win-rate by time left</h2><p class="exp">Accuracy grouped by minutes remaining. Less time = more certain.</p>
+      <div id="bytime"></div></div>
+    <div class="card s4">
+      <h2>Cross-asset pulse</h2><p class="exp">How tightly BTC is moving with ETH / S&P / Nasdaq right now (−1 to +1).</p>
+      <div id="corrs"></div></div>
+
+    <div class="card s4">
+      <h2>Self-tuning gates</h2><p class="exp">Trade thresholds the brain adjusts itself — loosens when winning, tightens when losing.</p>
+      <div id="params"></div>
+      <div id="tunelog" class="note" style="margin-top:10px"></div></div>
+    <div class="card s4">
+      <h2>Auto-blocked contexts</h2><p class="exp">Situations it stopped trading because they lost too often (&lt;30% win rate).</p>
+      <div id="dims"></div></div>
+    <div class="card s4">
+      <h2>Lessons learned</h2><p class="exp">Plain-English notes the brain writes when a pattern proves good or bad.</p>
+      <div id="lessons" class="note"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-horizons">
+  <div class="grid">
+    <div class="card s12">
+      <h2>Multi-horizon BTC forecaster <span id="hz-btc" class="mono" style="color:var(--soft);font-size:.7rem"></span></h2>
+      <p class="exp">The honest test of "can we predict 1 hour+ ahead?" For each horizon the model forecasts whether BTC will be higher, then is scored against the naive base rate. <b>Edge &gt; 0 means it genuinely beats chance</b> — only then does a horizon become a real (bigger-margin) trade candidate. Paper research; no money at risk.</p>
+      <div style="overflow:auto"><table id="hztab"></table></div>
+      <div class="note" id="hz-note" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-learning">
+  <div class="grid">
+    <div class="card s12">
+      <h2>Self-learning pipeline <span id="learn-exec" class="pill"></span></h2>
+      <p class="exp">The bot invents simple betting rules, shadow-tests them on out-of-sample windows, and is only allowed to trade real money once a rule clears the anti-overfit gate. Most rules should die here — that's the point.</p>
+      <div id="funnel" class="funnel"></div>
+      <div class="note" id="learn-verdict" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card s8">
+      <h2>What the brain has learned <span id="brain-when" class="mono" style="color:var(--soft);font-size:.62rem"></span></h2>
+      <p class="exp">Fee-aware findings mined from every settled window and past trade: where the market is mispriced, and which conditions actually pay.</p>
+      <ul id="brain-insights" style="list-style:none;padding:0;margin:0"></ul>
+    </div>
+    <div class="card s4">
+      <h2>Market calibration</h2>
+      <p class="exp">At each price, how often YES really settles. Bars right of the line = market underprices it.</p>
+      <div id="brain-calib"></div>
+    </div>
+
+    <div class="card s12">
+      <h2>Candidate leaderboard — ranked by out-of-sample edge</h2>
+      <p class="exp">Net cents/contract each rule earns over the “bet the favorite blindly” baseline, on windows it didn’t see when it was created. A rule graduates only when it clears the edge bar AND has enough samples AND is statistically significant after multiple-testing correction AND is stable across time blocks. “needs N” = out-of-sample windows still required.</p>
+      <div style="overflow:auto"><table id="candtab"></table></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let expiry=null, strike=null, lastSpot=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $("tab-"+b.dataset.tab).classList.add("on");
+  localStorage.setItem("c15tab",b.dataset.tab);
+});
+const sv=localStorage.getItem("c15tab");
+if(sv&&$("tab-"+sv)) document.querySelector(`[data-tab=${sv}]`).click();
+const ICON={window:'🪟',watch:'👁',decide:'⚖️',shadow:'🌓',trade:'💰',settle:'🏁',error:'⛔',lesson:'🎓',info:'ℹ️',tune:'🎛️'};
+const evRow=e=>`<div class="ev"><span class="t">${new Date(e.ts*1000).toLocaleTimeString()}</span><span class="k k-${e.kind}">${e.kind}</span><span>${e.text}</span></div>`;
+// full console row (Activity tab)
+const consoleRow=e=>`<div class="row r-${e.kind}">
+  <span class="t">${new Date(e.ts*1000).toLocaleTimeString()}</span>
+  <span class="badge b-${e.kind}">${ICON[e.kind]||''} ${e.kind}</span>
+  <span class="msg">${e.text}</span></div>`;
+let actFilter="all";
+const FILTER_DEFS=[["all","All"],["trade","Trades"],["settle","Settles"],["decide","Decisions"],["shadow","Shadow"],["window","Windows"],["watch","Watch"],["error","Errors"],["lesson","Lessons"]];
+
+// ---- client-side rolling buffer: accumulate {t,v} so the chart shows
+//      real elapsed time, up to 10 minutes, instead of a fixed 60s ----
+let buf=[];           // [{t: epoch_sec, v: price}]
+const BUF_MAX=600;    // 10 min at 1/s
+
+let TF=1;            // timeframe in minutes (1/5/15)
+let lastProj=null, lastExpiry=null;
+function drawChart(strk){
+  const c=$("chart");
+  if(buf.length<2){ return; }
+  const nowS=Date.now()/1000;
+  // window the history to the chosen timeframe
+  const histWin = buf.filter(p=>p.t >= nowS - TF*60);
+  const view = histWin.length>=2 ? histWin : buf;
+  const W=900,H=300, L=66, R=22, T=18, B=28;
+  // future span: show projection out to expiry (capped to timeframe)
+  const expiry=lastExpiry||nowS, tFut=Math.min(Math.max(expiry-nowS,0), TF*60);
+  const vs=view.map(p=>p.v);
+  let mn=Math.min(...vs), mx=Math.max(...vs);
+  if(strk){mn=Math.min(mn,strk);mx=Math.max(mx,strk);}
+  // widen range to include projection bands
+  const band2 = lastProj? lastProj.band2 : 0;
+  if(lastProj){ mn=Math.min(mn, vs[vs.length-1]-band2); mx=Math.max(mx, vs[vs.length-1]+band2); }
+  const pad=(mx-mn)*0.12||2; mn-=pad; mx+=pad;
+  const t0=view[0].t, tEnd=nowS+tFut, span=Math.max(tEnd-t0,1);
+  const X=t=>L+(t-t0)/span*(W-L-R), Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+  const d=view.map((p,i)=>(i?"L":"M")+X(p.t).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  const last=vs[vs.length-1], first=vs[0], up=last>=first;
+  const col=up?"#10b981":"#f43f5e";
+
+  let g="";
+  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#eef1f7"/>
+        <text x="${L-8}" y="${y+4}" fill="#9aa6bd" font-size="11" text-anchor="end" font-family="DM Mono">${v.toLocaleString(undefined,{maximumFractionDigits:0})}</text>`;}
+  // x labels: past (-) and future (+) around 'now'
+  let xl="";
+  for(let i=0;i<=5;i++){const t=t0+span*i/5,x=X(t),rel=Math.round(t-nowS);
+    const lbl=Math.abs(rel)<3?'now':(rel<0?rel+'s':'+'+rel+'s');
+    xl+=`<text x="${x}" y="${H-8}" fill="#9aa6bd" font-size="10" text-anchor="middle" font-family="DM Mono">${lbl}</text>`;}
+  // "now" divider
+  const xNow=X(nowS);
+  let nowline=`<line x1="${xNow}" x2="${xNow}" y1="${T}" y2="${H-B}" stroke="#cbd5e8" stroke-dasharray="2 3"/>`;
+  // projection cone: the shaded fan = the likely range BTC lands in by
+  // expiry. The HERO label is at the strike — the only line that decides
+  // the bet — showing the % chance BTC finishes on the YES side.
+  let cone="";
+  if(lastProj && tFut>5){
+    const b1=lastProj.band1, b2=lastProj.band2, xe=X(tEnd);
+    cone=`<path d="M${xNow} ${Y(last)} L${xe} ${Y(last+b2)} L${xe} ${Y(last-b2)} Z" fill="rgba(124,92,255,.06)"/>
+          <path d="M${xNow} ${Y(last)} L${xe} ${Y(last+b1)} L${xe} ${Y(last-b1)} Z" fill="rgba(124,92,255,.12)"/>
+          <line x1="${xNow}" y1="${Y(last)}" x2="${xe}" y2="${Y(last)}" stroke="#7c5cff" stroke-dasharray="5 4" stroke-width="1.4"/>
+          <text x="${xNow+(xe-xNow)*0.4}" y="${Y(last+b1)-4}" fill="#9b8cff" font-size="9" text-anchor="middle" font-family="DM Mono">68% likely range</text>`;
+    // probability pill: centered in the cone, above the projection midline
+    if(strk && lastProj.prob_above!=null){
+      const pa=lastProj.prob_above;
+      const above = strk<=last;
+      const pct=Math.round((above?pa:1-pa)*100);
+      const cx=xNow+(xe-xNow)*0.5, cy=Math.min(Y(last), Y(strk))-18;
+      cone+=`<rect x="${cx-92}" y="${cy-13}" width="184" height="24" rx="12" fill="#fff" stroke="#7c5cff" stroke-width="1.2"/>
+        <text x="${cx}" y="${cy+3}" fill="#1a2233" font-size="11" text-anchor="middle" font-family="DM Mono">${pct}% to finish ${above?'ABOVE':'BELOW'} strike</text>`;
+    }
+  }
+  let sk="";
+  if(strk){const y=Y(strk);
+    sk=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#f43f5e" stroke-dasharray="7 5" stroke-width="1.6"/>
+        <rect x="${L+4}" y="${y-21}" width="118" height="17" rx="4" fill="#fff1f3"/>
+        <text x="${L+10}" y="${y-8}" fill="#f43f5e" font-size="11" text-anchor="start" font-family="DM Mono">strike ${strk.toLocaleString()}</text>`;}
+  c.setAttribute("viewBox",`0 0 ${W} ${H}`); c.setAttribute("preserveAspectRatio","none");
+  c.innerHTML=g+sk+cone+nowline+xl+
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+     <circle cx="${X(view[view.length-1].t)}" cy="${Y(last)}" r="4.5" fill="${col}"/>`;
+}
+document.querySelectorAll(".tf").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tf").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); TF=+b.dataset.tf;
+});
+function pushTape(val){
+  const tape=$("tape");
+  const dir = lastSpot==null?0 : val>lastSpot?1 : val<lastSpot?-1:0;
+  const ar = dir>0?'▲':dir<0?'▼':'■';
+  const cl = dir>0?'up':dir<0?'down':'';
+  const delta = lastSpot==null?'' : (val-lastSpot>=0?'+':'')+(val-lastSpot).toFixed(2);
+  const row=document.createElement('div');
+  row.className='tick';
+  row.innerHTML=`<span class="tm">${new Date().toLocaleTimeString().slice(0,8)}</span>
+    <span class="px ${cl}">${val.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
+    <span class="ar ${cl}">${ar} ${delta}</span>`;
+  tape.insertBefore(row, tape.firstChild);
+  while(tape.childNodes.length>8) tape.removeChild(tape.lastChild);
+}
+async function fastTick(){
+  try{
+    const s=await (await fetch("/api/spot")).json();
+    if(s.value){
+      const el=$("bigspot");
+      el.textContent=s.value.toLocaleString(undefined,{maximumFractionDigits:2});
+      if(s.value!==lastSpot) pushTape(s.value);
+      if(lastSpot!=null) el.className=s.value>lastSpot?"up":s.value<lastSpot?"down":"bl";
+      lastSpot=s.value;
+      strike=s.strike; expiry=s.expiry;
+      // grow the rolling buffer (seed once from the feed's 60s history)
+      const now=Date.now()/1000;
+      if(buf.length===0 && s.series && s.series.length){
+        s.series.forEach((v,i)=>buf.push({t: now-(s.series.length-1-i), v}));
+      }
+      buf.push({t: now, v: s.value});
+      const cutoff=now-BUF_MAX;
+      buf=buf.filter(p=>p.t>=cutoff);
+      if(s.strike){
+        const dist=s.value-s.strike;
+        $("dist").textContent=(dist>=0?"+":"")+dist.toFixed(0)+" usd";
+        $("dist").className="mono "+(dist>=0?"up":"down");
+        $("strike").textContent=s.strike.toLocaleString();
+      }
+      lastProj=s.proj; lastExpiry=s.expiry;
+      drawChart(s.strike);
+      // forecast readout — the prediction in numbers
+      const pj=s.proj;
+      if(pj && s.strike){
+        const pa=pj.prob_above, below=1-(pa==null?0.5:pa);
+        const dir = s.value>=s.strike;
+        const settleP = dir ? (pa==null?'—':(pa*100).toFixed(0)+'%') : (below==null?'—':(below*100).toFixed(0)+'%');
+        const mp = s.model_p!=null ? (s.model_p*100).toFixed(0)+'%' : '—';
+        $("forecast").innerHTML=
+          `<div class="fc"><span class="l">finishes ${dir?'ABOVE':'BELOW'} strike</span><span class="v ${dir?'up':'down'}">${settleP}</span></div>
+           <div class="fc"><span class="l">model says YES</span><span class="v bl">${mp}</span></div>
+           <div class="fc"><span class="l">±1σ range at expiry</span><span class="v">±$${pj.band1}</span></div>
+           <div class="fc"><span class="l">vol / min</span><span class="v">$${pj.sd_min}</span></div>`;
+      }
+      // plain-English summary
+      if(pj && s.strike){
+        const above=s.value>=s.strike;
+        const pa=pj.prob_above==null?0.5:pj.prob_above;
+        const sidePct=Math.round((above?pa:1-pa)*100);
+        const verb = sidePct>=75?'very likely':sidePct>=55?'likely':sidePct>=45?'a coin-flip':'unlikely';
+        $("chartlbl").innerHTML=`<b>In plain terms:</b> BTC is $${Math.abs(s.value-s.strike).toFixed(0)} ${above?'above':'below'} the strike with ${((s.expiry-Date.now()/1000)/60).toFixed(1)} min left — it's <b>${verb}</b> (${sidePct}%) to finish ${above?'above':'below'}, i.e. the favorite is "${above?'YES':'NO'}". Purple fan = likely range; wider = more time/volatility.`;
+      }
+    }
+  }catch(e){}
+}
+
+// ---- slow loop: 5s, stats/feed/brain ----
+function render(s){
+  // --- Live page: real Kalshi balance (header + card) + adaptive sizing ---
+  const lb = s.live_balance;
+  if($("hdrbal")) $("hdrbal").textContent = lb==null?"balance —":("$"+lb.toFixed(2));
+  if($("livebal")) $("livebal").textContent = lb==null?"—":("$"+lb.toFixed(2));
+  const bp=(s.pilot&&s.pilot.pnl!=null)?s.pilot.pnl:null;
+  if($("livepnl")) $("livepnl").textContent = bp==null?"—":((bp<0?"−":"+")+"$"+Math.abs(bp).toFixed(2));
+  if($("livrecon")){
+    const lg=s.balance_log||[];
+    if(lg.length>=2){
+      const d=+(lg[0].cash-lg[1].cash).toFixed(2)-lg[0].bot_pnl;
+      $("livrecon").innerHTML=Math.abs(d)<0.02?'<span class="up">✓ matches</span>':`<span class="down">⚠ $${d.toFixed(2)}</span>`;
+    } else $("livrecon").textContent="…";
+  }
+  const SZN={late_fav:"Late favorites",graduated:"Graduated rules",reversion:"Reversion",model:"Model"};
+  const sz=s.sizing||[];
+  if($("sizing")) $("sizing").innerHTML = sz.length ? sz.map(x=>{
+    const pct=(x.frac*100).toFixed(1), roiTxt=x.n<10?"warming up":((x.roi>=0?"+":"")+(x.roi*100).toFixed(1)+"% ROI");
+    const col=x.frac>=0.06?'var(--green)':x.frac<=0.02?'var(--red)':'var(--ink)';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.82rem">
+      <span style="width:108px;color:var(--soft)">${SZN[x.strat]||x.strat}</span>
+      <div style="flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${Math.min(100,x.frac*1000)}%;background:${col};border-radius:4px"></div></div>
+      <span class="mono" style="width:42px;text-align:right;color:${col}">${pct}%</span>
+      <span class="mono" style="width:74px;text-align:right;color:var(--soft);font-size:.7rem">${roiTxt}</span>
+    </div>`;}).join("") : `<div class="note">warming up…</div>`;
+  // Open positions (held now, not yet settled) — shows trades the instant placed
+  const op=s.open_trades||[];
+  if($("openn")) $("openn").textContent = op.length?("· "+op.length+" open"):"— none held right now";
+  const SNM={late_fav:"Late fav",graduated:"Graduated",reversion:"Reversion",model:"Model"};
+  if($("opentab")) $("opentab").innerHTML = op.length
+    ? `<tr><th>Window</th><th>Strategy</th><th>Side</th><th>Qty</th><th>Entry</th><th>Cost</th><th></th></tr>`+
+      op.map(t=>`<tr>
+        <td class="mono">${(t.ticker||'').split('-').slice(-2,-1)[0]||''}</td>
+        <td>${SNM[t.strat]||t.strat}</td>
+        <td class="${t.side==='yes'?'up':'down'}">${(t.side||'').toUpperCase()}</td>
+        <td class="mono">×${t.count}</td>
+        <td class="mono">${(t.price||0).toFixed(2)}</td>
+        <td class="mono">$${(t.cost||0).toFixed(2)}</td>
+        <td><span class="mono" style="color:var(--amber);font-size:.66rem">● OPEN</span></td></tr>`).join("")
+    : `<tr><td colspan="7" class="note">no open positions — the bot enters in the late zone of each 15-min window and holds to settlement</td></tr>`;
+  // Risk & outcome cards
+  const rk=s.risk;
+  if($("riskcards") && rk){
+    const money=(v,signed)=>{
+      if(v==null) return "—";
+      const sign = v<0 ? "−" : (signed ? "+" : "");
+      return sign+"$"+Math.abs(v).toFixed(2);
+    };
+    const cards=[
+      {l:"Lifetime P&L", v:money(rk.pnl,true), c:rk.pnl>=0?'var(--green)':'var(--red)', d:"Total profit/loss since the bot started trading"},
+      {l:"Today P&L", v:money(rk.today_pnl,true), c:rk.today_pnl>=0?'var(--green)':'var(--red)', d:"Profit/loss from today's trades only"},
+      {l:"Peak P&L", v:money(rk.peak,true), c:'var(--ink)', d:"Best cumulative profit ever reached"},
+      {l:"Max drawdown", v:"−$"+(rk.max_dd||0).toFixed(2), c:'var(--red)', d:"Biggest peak-to-trough drop across all history"},
+      {l:"DD (current config)", v:"−$"+(rk.recent_dd||0).toFixed(2), c:'var(--amber)', d:"Biggest drop since the current clean setup"},
+      {l:"Current DD from peak", v:"−$"+(rk.cur_dd||0).toFixed(2), c:rk.cur_dd>0.01?'var(--red)':'var(--green)', d:"How far below the all-time peak it sits right now"},
+      {l:"Win rate", v:rk.win_rate==null?"—":(rk.win_rate*100).toFixed(0)+"%", c:'var(--ink)', d:"Share of trades that finished in profit"},
+      {l:"Trades", v:String(rk.n||0), c:'var(--soft)', d:"Total trades the bot has placed"},
+    ];
+    $("riskcards").innerHTML=cards.map(c=>`<div class="m"><div class="v" style="color:${c.c}">${c.v}</div><div class="l">${c.l}</div><div class="d">${c.d}</div></div>`).join("");
+  }
+  // real-balance reconciliation (Activity tab card)
+  if($("realbal")){
+    const bal=s.live_balance;
+    $("realbal").textContent = bal==null?"—":"$"+bal.toFixed(2);
+    const botpnl=(s.pilot&&s.pilot.pnl!=null)?s.pilot.pnl:null;
+    $("botpnl").textContent = botpnl==null?"—":(botpnl>=0?"+":"")+"$"+botpnl.toFixed(2);
+    // reconcile: real cash should track baseline + bot pnl since baseline.
+    // we can't know deposits, so just flag if a settlement's bot_pnl matched
+    // the cash move (drift = manual activity / deposits).
+    const log=s.balance_log||[];
+    if(log.length>=2){
+      const d_cash=+(log[0].cash-log[1].cash).toFixed(2), d_bot=log[0].bot_pnl;
+      const ok=Math.abs(d_cash-d_bot)<0.5;
+      $("recon").innerHTML=ok?'<span class="up">✓ matches</span>':`<span class="down">⚠ drift $${(d_cash-d_bot).toFixed(2)}</span>`;
+    } else $("recon").textContent="…";
+    $("baltab").innerHTML = log.length
+      ? `<tr><th>Time</th><th>Window</th><th>Result</th><th>Bot Δ</th><th>Cash move</th><th>Diff</th><th>Real cash</th></tr>`+
+        log.map((b,i)=>{
+          // actual cash change vs the previous (older) snapshot, and how it
+          // compares to what the bot expected (Bot Δ). Diff≈0 = clean.
+          const prev = log[i+1];
+          let cashMove=null, diff=null;
+          if(prev && b.cash!=null && prev.cash!=null){
+            cashMove = +(b.cash - prev.cash).toFixed(2);
+            diff = +(cashMove - (b.bot_pnl||0)).toFixed(2);
+          }
+          const diffCls = diff==null?'dim':(Math.abs(diff)<0.02?'up':'down');
+          return `<tr>
+          <td class="mono">${new Date(b.ts*1000).toLocaleTimeString()}</td>
+          <td class="mono">${b.ticker||''}</td>
+          <td class="${b.result==='yes'?'up':'down'}">${b.result||''}</td>
+          <td class="mono ${b.bot_pnl>=0?'up':'down'}">${b.bot_pnl>=0?'+':''}$${(b.bot_pnl||0).toFixed(2)}</td>
+          <td class="mono">${cashMove==null?'—':(cashMove>=0?'+':'')+'$'+cashMove.toFixed(2)}</td>
+          <td class="mono ${diffCls}">${diff==null?'—':(diff>=0?'+':'')+'$'+diff.toFixed(2)}</td>
+          <td class="mono bl">$${(b.cash!=null?b.cash:0).toFixed(2)}</td></tr>`;
+        }).join("")
+      : `<tr><td colspan="7" class="note">no settled live trades yet — fills appear here with the real balance after each</td></tr>`;
+  }
+  const r=s.readiness;
+  $("mode").textContent=r.ready?"READY":"LEARNING";
+  $("mode").className="pill "+(r.ready?"ready":"learn");
+  $("tier").textContent="TIER "+s.tier;
+  const w=s.window;
+  $("mkt").textContent=w&&w.yes_bid!=null?`${w.yes_bid.toFixed(2)} / ${w.yes_ask.toFixed(2)}`:"—";
+  $("modelp").textContent=w&&w.model_p!=null?w.model_p.toFixed(2):"pending";
+  let act=w?(w.live_side?`<span class="up">LIVE ${w.live_side.toUpperCase()}×${w.live_count}</span>`
+    :(w.side?`shadow ${w.side.toUpperCase()}`:(w.decided?'<span style="color:var(--soft)">passed</span>':'watching'))):"—";
+  if(w&&w.late_side) act+=` <span class="chip">LATE ${w.late_side.toUpperCase()}×${w.late_count}</span>`;
+  $("action").innerHTML=act;
+
+  const p=s.pnl_series||[];
+  if(p.length>1){
+    const W=420,H=120,P=8;
+    const mn=Math.min(0,...p),mx=Math.max(0.01,...p);
+    const X=i=>P+i*(W-2*P)/(p.length-1),Y=v=>H-P-(v-mn)*(H-2*P)/(mx-mn);
+    const d=p.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+    $("pnl").setAttribute("viewBox",`0 0 ${W} ${H}`);
+    $("pnl").innerHTML=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#e6eaf2" stroke-dasharray="4 4"/>
+      <path d="${d}" fill="none" stroke="${p[p.length-1]>=0?'#10b981':'#f43f5e'}" stroke-width="2"/>`;
+  }
+  // ---- TRADES tab ----
+  const pl=s.pilot||{};
+  $("pilot").innerHTML=`<span class="${pl.pnl>=0?'up':'down'}">${pl.pnl>=0?'+':''}$${(+pl.pnl||0).toFixed(2)}</span> · ${pl.trades||0}t`;
+  const sh=s.shadow||{};
+  $("shadow").textContent=`${sh.wins||0}/${sh.n||0} · cf ${(sh.pnl>=0?'+':'')}$${(+sh.pnl||0).toFixed(2)}`;
+  $("dd").innerHTML=`<span class="down">−$${(+s.drawdown||0).toFixed(2)}</span>`;
+  $("ddlbl").textContent="max DD −$"+(+s.drawdown||0).toFixed(2);
+  // scoreboard cards per strategy
+  const names={model:"Model",late_fav:"Late-Favorite","late exit":"Late Exit","live exit":"Model Exit"};
+  $("scoreboard").innerHTML=Object.entries(s.bystrat||{}).map(([k,v])=>{
+    const wr=v.n?(v.wins/v.n*100).toFixed(0):0;
+    return `<div class="sbcard"><div class="nm">${names[k]||k}</div>
+      <div class="pl ${v.pnl>=0?'up':'down'}">${v.pnl>=0?'+':''}$${v.pnl.toFixed(2)}</div>
+      <div class="sub">${v.n} trades · ${wr}% win</div></div>`;
+  }).join("")||'<div class="note">no trades yet</div>';
+  $("ledn").textContent=`${s.n_trades} total · ${s.n_wins} wins`;
+  $("trades").innerHTML=s.trades.length?
+    `<tr><th>time</th><th>BTC target</th><th>strategy</th><th>side</th><th>entry→px</th><th>cost</th><th>result</th><th>P&L</th></tr>`+
+    s.trades.map(t=>{
+      const tm=new Date(t.ts*1000); const tstr=tm.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+tm.toLocaleTimeString().slice(0,8);
+      const tgt=t.strike?('$'+(+t.strike).toLocaleString(undefined,{maximumFractionDigits:0})):'—';
+      const pxcol=t.side.includes('sell')?'pk':t.side==='yes'?'up':'down';
+      const pricecell=t.entry!=null?`${t.entry.toFixed(2)}→${t.price.toFixed(2)}`:t.price.toFixed(2);
+      return `<tr><td>${tstr}</td><td class="mono" style="color:var(--soft)">${tgt}</td>
+      <td style="color:var(--soft)">${names[t.strat]||t.strat||"model"}</td>
+      <td class="${pxcol}">${t.side.toUpperCase()}×${t.count}</td>
+      <td class="mono">${pricecell}</td>
+      <td class="mono" style="color:var(--soft)">${t.cost!=null?'$'+t.cost.toFixed(2):'—'}</td>
+      <td>${t.result}</td>
+      <td class="${t.pnl>=0?'up':'down'}">${t.pnl>=0?'+':''}$${t.pnl.toFixed(2)}</td></tr>`;}).join("")
+    :`<tr><td colspan="8" style="color:var(--soft);padding:14px 8px">No live trades yet — see Activity for why it's passing.</td></tr>`;
+
+  const acts=s.activity||[];
+  $("feedn").textContent=acts.length+" events";
+  $("feedmini").innerHTML=acts.slice(0,14).map(evRow).join("")||'<div class="note">warming up…</div>';
+  // ---- Activity console: counts, filter chips, filtered rows ----
+  const counts={}; acts.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);
+  $("filters").innerHTML=FILTER_DEFS.map(([k,lbl])=>{
+    const n=k==="all"?acts.length:(counts[k]||0);
+    return `<span class="fchip ${actFilter===k?'on':''}" data-f="${k}">${lbl}<span class="ct">${n}</span></span>`;
+  }).join("");
+  $("filters").querySelectorAll(".fchip").forEach(c=>c.onclick=()=>{actFilter=c.dataset.f; slowTick();});
+  const shown=acts.filter(e=>actFilter==="all"||e.kind===actFilter);
+  const trades=counts.trade||0, settles=counts.settle||0;
+  $("feedstat").textContent=`${acts.length} events · ${trades} trades · ${settles} settles`;
+  $("feed").innerHTML=shown.length?shown.map(consoleRow).join("")
+    :`<div class="note">No ${actFilter} events yet.</div>`;
+
+  // ---- BRAIN tab ----
+  const ev=r.edge_vs_market;
+  $("scorecard").innerHTML=`<div class="big ${ev>0?'up':ev<0?'down':''}">${ev==null?'—':(ev>0?'+':'')+ev.toFixed(3)}</div>
+    <div class="note" style="margin-top:0">log-loss edge vs market (positive = model wins)</div>
+    <div class="kv" style="margin-top:8px"><span>windows learned</span><span class="mono">${r.settled}</span></div>
+    <div class="kv"><span>model log-loss</span><span class="mono">${r.model_ll??'—'}</span></div>
+    <div class="kv"><span>market log-loss</span><span class="mono">${r.market_ll??'—'}</span></div>
+    <div class="kv"><span>brier score</span><span class="mono">${r.brier??'—'}</span></div>`;
+  $("verdict").textContent = r.settled<30 ? `Still learning (${r.settled}/100 windows). Stakes stay capped until it proves an edge.`
+    : ev>0 ? `Model is currently sharper than the market — graduating toward bigger stakes.`
+    : `Market still wins — the model trades only its proven late-favorite edge until this flips positive.`;
+
+  // reliability curve
+  (function(){const W=300,H=160,P=26, el=$("reliab");
+    el.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const X=v=>P+v*(W-2*P), Y=v=>H-P-v*(H-2*P);
+    const rl=s.reliability||[];
+    let dots=rl.map(d=>`<circle cx="${X(d.pred)}" cy="${Y(d.actual)}" r="${3+Math.min(d.n,40)/8}" fill="#2f6bff" opacity="0.75"/>`).join("");
+    let ticks="";
+    for(let i=0;i<=1.001;i+=0.5){ticks+=`<text x="${X(i)}" y="${H-8}" font-size="8" fill="#9aa6bd" text-anchor="middle" font-family="DM Mono">${i*100|0}%</text>
+      <text x="${P-6}" y="${Y(i)+3}" font-size="8" fill="#9aa6bd" text-anchor="end" font-family="DM Mono">${i*100|0}%</text>`;}
+    el.innerHTML=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#cbd5e8" stroke-dasharray="4 4"/>
+      <line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#e6eaf2"/><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#e6eaf2"/>
+      <text x="${(W)/2}" y="${H-1}" font-size="8.5" fill="#9aa6bd" text-anchor="middle" font-family="Sora">model said →</text>
+      <text x="9" y="${H/2}" font-size="8.5" fill="#9aa6bd" text-anchor="middle" font-family="Sora" transform="rotate(-90 9 ${H/2})">actually happened</text>
+      ${ticks}${dots||`<text x="${W/2}" y="${H/2}" font-size="9" fill="#c0c8d8" text-anchor="middle" font-family="Sora">needs more settled windows</text>`}`;
+  })();
+
+  const mk=(l,v,txt)=>{const pc=Math.min(Math.abs(v),1)*50;
+    return `<div class="bar"><span>${l}</span><div class="track"><div class="fill ${v<0?'neg':''}" style="left:${v<0?50-pc:50}%;width:${pc}%"></div></div><span style="text-align:right">${txt!=null?txt:(+v).toFixed(2)}</span></div>`};
+  $("corrs").innerHTML=mk("BTC×ETH",s.corr.eth)+mk("BTC×SPY",s.corr.spy)+mk("BTC×QQQ",s.corr.qqq);
+  const imp=Object.entries(s.importance||{}).slice(0,9);
+  const imax=Math.max(...imp.map(([,v])=>v),0.001);
+  $("importance").innerHTML=imp.length?imp.map(([k,v])=>mk(k,v/imax,v.toFixed(3))).join(""):`<div class="note">collecting…</div>`;
+  const wrBar=(label,a)=>{const wr=a.n?a.wins/a.n:0;
+    return `<div class="bar"><span>${label}</span><div class="track"><div class="fill ${wr<0.45?'neg':''}" style="width:${(wr*100).toFixed(0)}%"></div></div><span>${(wr*100).toFixed(0)}% (${a.n})</span></div>`};
+  $("bydist").innerHTML=Object.keys(s.by_dist||{}).length?Object.entries(s.by_dist).map(([k,v])=>wrBar(k,v)).join(""):`<div class="note">collecting settled windows…</div>`;
+  $("bytime").innerHTML=Object.keys(s.by_time||{}).length?Object.entries(s.by_time).map(([k,v])=>wrBar(k,v)).join(""):`<div class="note">collecting…</div>`;
+  $("dims").innerHTML=Object.keys(s.dims||{}).length?Object.entries(s.dims).map(([k,v])=>{
+    const wr=v.wins/v.n; return `<div class="bar"><span>${k}</span><div class="track"><div class="fill ${wr<0.4?'neg':''}" style="width:${(wr*100).toFixed(0)}%"></div></div><span>${v.wins}/${v.n}</span></div>`;
+  }).join(""):`<div class="note">collecting…</div>`;
+  $("lessons").innerHTML=(s.lessons&&s.lessons.length)?s.lessons.map(l=>`▸ ${l.text}`).join("<br>"):"none yet — lessons appear as contexts prove good or bad";
+  // learning curve
+  (function(){const c=s.curve||[]; const el=$("curve");
+    if(c.length<2){el.innerHTML='<text x="50%" y="50%" font-size="11" fill="#c0c8d8" text-anchor="middle" font-family="Sora">needs a few more settled windows</text>';return;}
+    const W=620,H=170,P=30;
+    const all=c.flatMap(d=>[d.model,d.market]); let mn=Math.min(...all),mx=Math.max(...all);
+    const pad=(mx-mn)*0.15||0.05;mn-=pad;mx+=pad;
+    const X=i=>P+i/(c.length-1)*(W-2*P),Y=v=>H-P-(v-mn)/(mx-mn)*(H-2*P);
+    const path=arr=>arr.map((d,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(d).toFixed(1)).join(" ");
+    let gl="";for(let i=0;i<=2;i++){const v=mn+(mx-mn)*i/2,y=Y(v);
+      gl+=`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#eef1f7"/><text x="${P-6}" y="${y+3}" font-size="9" fill="#9aa6bd" text-anchor="end" font-family="DM Mono">${v.toFixed(2)}</text>`;}
+    el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.setAttribute("preserveAspectRatio","none");
+    el.innerHTML=gl+
+      `<path d="${path(c.map(d=>d.market))}" fill="none" stroke="#9aa6bd" stroke-width="2"/>
+       <path d="${path(c.map(d=>d.model))}" fill="none" stroke="#2f6bff" stroke-width="2.4"/>
+       <text x="${W-P}" y="16" font-size="10" fill="#2f6bff" text-anchor="end" font-family="Sora">● model</text>
+       <text x="${W-P-72}" y="16" font-size="10" fill="#9aa6bd" text-anchor="end" font-family="Sora">● market</text>`;
+  })();
+  // why this prediction
+  (function(){const wy=s.why; const el=$("why");
+    if(!wy){el.innerHTML='<div class="note" style="margin:0">no live window decision yet</div>';return;}
+    const rows=wy.contribs.map(c=>{
+      const up=c.push>=0,pct=Math.min(Math.abs(c.push)*40,46);
+      return `<div class="bar" style="grid-template-columns:84px 1fr 44px"><span>${c.feat}</span>
+        <div class="track"><div class="fill ${up?'':'neg'}" style="left:${up?50:50-pct}%;width:${pct}%"></div></div>
+        <span style="text-align:right;color:${up?'var(--green)':'var(--red)'}">${up?'+':''}${(c.push*100|0)/100}</span></div>`;}).join("");
+    el.innerHTML=`<div class="kv"><span>market baseline</span><span class="mono">${(wy.market_p*100).toFixed(0)}%</span></div>
+      <div class="kv"><span>model's call</span><span class="mono bl">${(wy.model_p*100).toFixed(0)}%</span></div>
+      <div style="margin-top:8px;font-size:.7rem;color:var(--soft)">signals moving it (logit push):</div>${rows||'<div class="note" style="margin:0">model = market (no strong signal)</div>'}`;
+  })();
+  // predictions ledger
+  $("preds").innerHTML=(s.preds&&s.preds.length)?
+    `<tr><th>window</th><th>model</th><th>market</th><th>result</th><th>model</th><th>market</th></tr>`+
+    s.preds.map(p=>`<tr><td>${p.ticker}</td>
+      <td class="mono">${(p.model_p*100).toFixed(0)}%</td><td class="mono">${(p.market_p*100).toFixed(0)}%</td>
+      <td class="${p.result==='yes'?'up':'down'}">${p.result}</td>
+      <td>${p.model_right?'<span class="up">✓</span>':'<span class="down">✗</span>'}</td>
+      <td>${p.market_right?'<span class="up">✓</span>':'<span class="down">✗</span>'}</td></tr>`).join("")
+    :`<tr><td colspan="6" class="note">no settled predictions yet</td></tr>`;
+
+  // self-tuning gates
+  const PNAMES={late_fav_min_price:"favorite floor",late_fav_sigma:"σ-dist floor",late_fav_stake:"base stake $",model_min_edge:"model edge bar",exit_take_profit:"take-profit"};
+  const pr=s.params||{};
+  $("params").innerHTML=Object.keys(pr).length?Object.entries(pr).map(([k,v])=>
+    `<div class="kv"><span>${PNAMES[k]||k}</span><span class="mono bl">${v}</span></div>`).join("")
+    :`<div class="note">starting at defaults — these numbers move on their own as trades settle</div>`;
+  const tl=s.tune_log||[];
+  $("tunelog").innerHTML=tl.length?"<b>recent auto-adjustments:</b><br>"+tl.map(t=>
+    `${new Date(t.ts*1000).toLocaleTimeString().slice(0,5)} ${t.strat}: ${t.wr*100|0}% win, $${t.pnl} → <b>${t.action}</b>`).join("<br>")
+    :"no adjustments yet — needs ≥5 settled live trades per strategy to start tuning itself";
+}
+setInterval(()=>{
+  $("clock").textContent=new Date().toLocaleTimeString();
+  if(expiry){const l=Math.max(0,expiry-Date.now()/1000);
+    $("countdown").textContent=`${String(Math.floor(l/60)).padStart(2,"0")}:${String(Math.floor(l%60)).padStart(2,"0")}`;}
+},500);
+async function slowTick(){ try{ render(await (await fetch("/api")).json()); }catch(e){} }
+
+// ---- Learning tab: the self-learning gate ----
+const cents=v=>v==null?'—':(v>=0?'+':'')+(v*100).toFixed(1);
+function renderLearning(d){
+  const ex=$("learn-exec"); ex.textContent="execution: "+d.execution;
+  ex.className="pill "+(d.execution==="LIVE"?"ready":"learn");
+  const su=d.summary||{}, st=d.states||{}, cfg=d.config||{};
+  const ncand = su.n_candidates ?? ((st.SHADOW||0)+(st.GRADUATED||0)+(st.RETIRED||0));
+  const grad = su.graduated_total ?? st.GRADUATED ?? 0;
+  const stages=[
+    ["windows collected", d.windows||0, ""],
+    ["rules invented", ncand, ""],
+    ["eligible (≥"+cfg.min_oos+" OOS)", su.n_eligible ?? 0, ""],
+    ["cleared edge+stability", su.n_passed_123 ?? 0, ""],
+    ["significant", su.n_significant ?? 0, ""],
+    ["graduated", grad, "grad"],
+  ];
+  $("funnel").innerHTML=stages.map(([l,n,c])=>
+    `<div class="stage ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const when=d.ts?("last gate run "+new Date(d.ts*1000).toLocaleString()):"gate has not completed a run yet";
+  $("learn-verdict").innerHTML = grad>0
+    ? `<b class="pos">${grad} rule(s) graduated.</b> They become eligible to trade real money once you turn execution on — ramped at 10% size first. ${when}.`
+    : `<b>Nothing has cleared the gate yet</b>, so the bot is correctly sitting in cash and placing no real trades. To graduate, a rule must clear the edge bar, gather ≥${cfg.min_oos} out-of-sample windows, be statistically significant after multiple-testing correction, and stay positive across ${cfg.n_stable} time blocks. ${when}.`;
+  // brain insights + calibration
+  const br=d.brain||{};
+  if($("brain-when")) $("brain-when").textContent = br.generated?("· "+new Date(br.generated*1000).toLocaleTimeString()):"";
+  const ins=br.insights||[];
+  if($("brain-insights")) $("brain-insights").innerHTML = ins.length
+    ? ins.map(t=>`<li style="padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem;line-height:1.4">💡 ${t}</li>`).join("")
+    : `<li class="note">not enough settled windows yet — learning…</li>`;
+  const cal=br.calibration||[];
+  if($("brain-calib")) $("brain-calib").innerHTML = cal.length
+    ? cal.map(c=>{
+        const off=(c.bias*100);
+        const col=c.bias>=0?'var(--green)':'var(--red)';
+        return `<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:.8rem">
+          <span class="mono" style="width:34px;color:var(--soft)">${(c.price*100).toFixed(0)}%</span>
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;position:relative">
+            <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)"></div>
+            <div style="position:absolute;left:50%;top:0;bottom:0;background:${col};border-radius:4px;width:${Math.min(50,Math.abs(off)*1.5)}%;${c.bias<0?'transform:translateX(-100%)':''}"></div>
+          </div>
+          <span class="mono" style="width:38px;color:${col}">${off>=0?'+':''}${off.toFixed(0)}%</span>
+          <span class="mono" style="width:30px;color:var(--soft);font-size:.7rem">n${c.n}</span>
+        </div>`;
+      }).join("")
+    : `<div class="note">accruing…</div>`;
+
+  const cs=d.candidates||[];
+  $("candtab").innerHTML = cs.length
+   ? `<tr><th>State</th><th>Rule</th><th>Fired</th><th>Edge ¢</th><th>Net ¢</th><th>p</th><th>Stable</th><th>Status</th></tr>`
+     + cs.map(c=>{
+       const need=Math.max(0,(cfg.min_oos||0)-(c.n_fired||0));
+       const status = c.state==="GRADUATED"?'<span class="pos">tradeable</span>'
+         : c.state==="RETIRED"?'<span class="dim">edge decayed</span>'
+         : need>0?`<span class="dim">needs ${need} more</span>`
+         : (c.pval!=null&&c.pval<=0.05)?'<span class="pos">significant</span>'
+         : '<span class="dim">not significant</span>';
+       return `<tr>
+         <td><span class="st-badge st-${c.state}">${c.state}</span></td>
+         <td class="hyp">${c.hypothesis||''}</td>
+         <td>${c.n_fired||0}</td>
+         <td class="${c.edge>=0?'pos':'neg'}">${cents(c.edge)}</td>
+         <td class="${c.mean_pnl>=0?'pos':'neg'}">${cents(c.mean_pnl)}</td>
+         <td>${c.pval==null?'—':c.pval.toFixed(3)}</td>
+         <td>${c.stable_blocks==null?'—':c.stable_blocks+'/'+cfg.n_stable}</td>
+         <td>${status}</td></tr>`;
+     }).join("")
+   : `<tr><td colspan="8" class="note">no rules registered yet — the nightly learner creates them as windows accrue</td></tr>`;
+}
+async function learnTick(){ try{ renderLearning(await (await fetch("/api/learning")).json()); }catch(e){} }
+
+// ---- Horizons tab: multi-horizon forecaster scoreboard ----
+function renderHorizons(d){
+  if($("hz-btc")) $("hz-btc").textContent = d.btc?("BTC $"+d.btc.toLocaleString()+" · "+d.pending+" open forecasts"):"";
+  const hs=d.horizons||[];
+  if($("hztab")) $("hztab").innerHTML =
+    `<tr><th>Horizon</th><th>Forecasts</th><th>Accuracy</th><th>Edge vs chance</th><th>Status</th></tr>`+
+    hs.map(h=>{
+      const mk = h.has_market ? "" : " <span class='dim' style='font-size:.7rem'>(forecast-only)</span>";
+      if(!h.n) return `<tr><td class="hyp"><b>${h.hz}</b>${mk}</td><td colspan="4" class="note">collecting… (each resolves after ${h.hz})</td></tr>`;
+      const ec=h.edge>0?'pos':'neg';
+      let status;
+      if(h.proven && h.has_market) status='<span class="pos">● TRADEABLE — trading live</span>';
+      else if(h.proven) status='<span class="pos">beats chance ✓ (no market wired)</span>';
+      else if(h.n<30) status=`<span class="dim">measuring (${h.n}/30)</span>`;
+      else status='<span class="dim">no edge yet — staying paper</span>';
+      return `<tr>
+        <td class="hyp"><b>${h.hz}</b>${mk}</td>
+        <td>${h.n}</td>
+        <td>${(h.accuracy*100).toFixed(1)}%</td>
+        <td class="${ec}">${h.edge>=0?'+':''}${h.edge.toFixed(4)}</td>
+        <td>${status}</td></tr>`;
+    }).join("");
+  const any=hs.some(h=>h.n>0);
+  const pnlTxt = d.hz_n ? ` · live horizon trades: ${d.hz_n} settled, P&L $${d.hz_pnl} (${d.live_trades} open)` : "";
+  if($("hz-note")) $("hz-note").innerHTML = (any
+    ? "A horizon auto-starts trading the moment <b>Edge vs chance</b> is solidly positive over ≥30 forecasts. If it stays ≤0, that horizon is efficient too — and money stays in cash."
+    : "Just started — first 1h forecasts resolve in ~an hour, 24h in a day. The board fills as forecasts mature.") + pnlTxt;
+}
+async function horizonTick(){ try{ renderHorizons(await (await fetch("/api/horizons")).json()); }catch(e){} }
+
+fastTick(); setInterval(fastTick,1000);
+slowTick(); setInterval(slowTick,5000);
+learnTick(); setInterval(learnTick,15000);
+horizonTick(); setInterval(horizonTick,15000);
+</script>
+</body>
+</html>

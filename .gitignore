@@ -1,0 +1,8 @@
+.env
+secrets/
+data/
+__pycache__/
+*.pyc
+.venv/
+IMPROVEMENT_LOG.md
+*.log

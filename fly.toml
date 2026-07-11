@@ -1,0 +1,40 @@
+# Fly.io config for the Kalshi CRYPTO 24/7 trader (BTC 15-min lab).
+# The sports / World Cup desk is a separate app (../sports-desk, parked).
+# Region MUST be US — ewr (Newark) is US East, good for Kalshi.
+app = "bikigurung"
+primary_region = "ewr"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# Persistent disk for the learning state (data/brain.json, crypto15_state.json,
+# the model, ledgers) — survives restarts and redeploys.
+[mounts]
+  source = "trader_data"
+  destination = "/app/data"
+
+[env]
+  # non-secret config; secrets (key id, private key, LIVE flag) set via `fly secrets`
+  PYTHONUNBUFFERED = "1"
+  DASH_HOST = "0.0.0.0"   # dashboards must bind all interfaces for Fly's proxy
+
+# crypto15 lab dashboard (the one you watch most) → https://bikigurung.fly.dev
+# The sports desk dashboard (8787) is reachable via `fly proxy 8787` when needed.
+[http_service]
+  internal_port = 8788
+  force_https = true
+  auto_stop_machines = false      # NEVER auto-stop — it must keep trading
+  auto_start_machines = true
+  min_machines_running = 1
+
+  # health check hits the unauthenticated /health (the rest is password-gated)
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1024mb"     # provisioned by fly launch; plenty of headroom
